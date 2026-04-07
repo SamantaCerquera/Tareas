@@ -1,0 +1,614 @@
+---
+title: "Ejercicios ggplot2"
+author: "Samanta Cerquera"
+date: "04/05/2026"
+format:
+  html:
+    theme:
+      light: flatly
+      dark: darkly
+    toc: true
+    number-sections: true
+    toc_float: true
+    code-fold: show
+    code-tools: true
+    code-copy: hover
+    code-overflow: wrap
+    embed-resources: true
+reference-location: margin
+warning: false
+lang : es
+---
+
+## Ejercicio
+
+Utilizaremos el siguiente conjunto de datos para los ejercicios, el cuál presenta el código del estudiante, las horas de estudio, la valoración numérica, el género y la carrera a la que pertenecen.
+
+```{r}
+library(ggplot2)
+students <- data.frame(id = 1:20, hours_study = c(2,3,4,5,6,3,4,7,8,5,6,7,3,2,9,10,4,6,8,5), score = c(50,55,65,70,75,60,66,80,85,72,74,78,58,52,90,95,67,76,88,73), gender = rep(c("Male","Female"), 10), major = rep(c("Engineering","Business","Arts","Science"), 5))
+students
+```
+
+### Diagramas básicos
+
+1. Creamos un diagrama de dispersion entre las horas de estudio y la puntuación obtenida por los estudiantes.
+```{r}
+ggplot(students, aes(x = hours_study, y = score)) + geom_point()
+```
+
+2. Cambiamos el color de los puntos.
+```{r}
+ggplot(students, aes(x = hours_study, y = score)) + geom_point(color = "blue")
+```
+
+3. Cambiamos el color con respecto al genero.
+```{r}
+ggplot(students, aes(x = hours_study, y = score, color = gender)) + geom_point()
+```
+
+4. Aumentamos el tamaño de los puntos.
+```{r}
+ggplot(students, aes(x = hours_study, y = score, color = gender)) + geom_point(size = 3)
+```
+
+5. Añadimos un título.
+```{r}
+ggplot(students, aes(x = hours_study, y = score, color = gender)) + geom_point(size = 3) + labs(title = "Relación entre horas de estudio y puntaje obtenido")
+```
+
+### Etiquetas y temas
+
+6. Añadimos etiquetas a las variables que representan cada eje.
+```{r}
+ggplot(students, aes(x = hours_study, y = score, color = gender)) + geom_point(size = 3) + labs(title = "Relación entre Horas de Estudio y Puntaje", x = "Horas de estudio", y = "Puntaje")
+```
+
+7. Añadimos un tema minimalista para cambiar la presentación del gráfico.
+```{r}
+ggplot(students, aes(x = hours_study, y = score, color = gender)) + geom_point(size = 3) + labs(title = "Relación entre Horas de Estudio y Puntaje", x = "Horas de estudio", y = "Puntuación") + theme_minimal()
+```
+
+8. Centramos el título.
+```{r}
+ggplot(students, aes(x = hours_study, y = score, color = gender)) + geom_point(size = 3) + labs(title = "Relación entre Horas de Estudio y Puntaje", x = "Horas de estudio", y = "Puntuación") + theme_minimal() + theme(plot.title = element_text(hjust = 0.5))
+```
+
+9. Modificamos el tamaño del texto de las etiquetas de los ejes.
+
+```{r}
+ggplot(students, aes(x = hours_study, y = score, color = gender)) + geom_point(size = 3) + labs(title = "Relación entre Horas de Estudio y Puntaje", x = "Horas de estudio", y = "Puntuación") + theme_minimal() + theme(plot.title = element_text(hjust = 0.5), axis.title = element_text(size = 14))
+```
+
+10. Removemos la leyenda.
+```{r}
+ggplot(students, aes(x = hours_study, y = score, color = gender)) +
+  geom_point(size = 3) +
+  labs(title = "Relación entre Horas de Estudio y Puntaje", x = "Horas de estudio", y = "Puntuación") +
+  theme_minimal() +
+  theme(plot.title = element_text(hjust = 0.5), axis.title = element_text(size = 14), legend.position = "none")
+```
+
+### Capas geométricas
+
+11. Añadimos una línea de regresión. Lo que nos muestra una tendencia creciente.
+
+12. Y cambiamos el color de la línea.
+```{r}
+ggplot(students, aes(x = hours_study, y = score, color = gender)) + geom_point(size = 4) + geom_smooth(colour="darkred") + labs(title = "Relación entre Horas de Estudio y Puntaje", x = "Horas de estudio", y = "Puntuación") + theme_minimal() + theme(plot.title = element_text(hjust = 0.5), axis.title = element_text(size = 14), legend.position = "none")
+```
+
+13. Creamos un diagrama de caja para analizar la distribución de los puntajes por género.
+```{r}
+ggplot(students, aes(x = gender, y = score, fill = gender)) + geom_boxplot(fill="bisque", color="coral3") + labs(title = "Distribución del Puntaje por Género", x = "Género", y = "Puntaje") + theme_minimal() + theme(plot.title = element_text(hjust = 0.5))
+```
+
+14. Creamos un histrograma del puntaje, para ver la concentración de los valores en intervalos.
+
+15. Y cambiamos el numero de intervalos para controlar el nivel de detalle.
+```{r}
+ggplot(students, aes(x = score)) + geom_histogram(bins = 8, fill = "darkolivegreen2", color = "darkgreen") + labs(title = "Distribución Puntajes", x = "Puntaje", y = "Frecuencia") + theme_minimal() + theme(plot.title = element_text(hjust = 0.5))
+```
+
+### Facetas
+
+16 y 17. Creamos un gráfico de dispersión para cada carrera para comparar la relación de forma independiente.
+
+```{r}
+ggplot(students, aes(x = hours_study, y = score, color = major)) + geom_point(size = 3, color="deepskyblue4") + facet_wrap(~ major) + labs(title = "Relación entre Horas de Estudio y Puntaje por Carrera", x = "Horas de estudio", y = "Puntaje") + theme_minimal() + theme(plot.title = element_text(hjust = 0.5))
+```
+
+18. Organizamos la visualización. Permitiendo analizar simultáneamente ambas variables.
+```{r}
+ggplot(students, aes(x = hours_study, y = score, color = gender)) + geom_point(size = 3, color="deepskyblue4") + facet_grid(gender ~ major) + labs(title = "Relación entre Horas de Estudio y Puntaje por Género y Carrera", x = "Horas de estudio", y = "Puntaje") + theme_minimal() + theme(plot.title = element_text(hjust = 0.5))
+```
+
+### Personalización de la estética
+
+19. Cambiamos la forma de los puntos en la gráfica por carrera.
+
+```{r}
+ggplot(students, aes(x = hours_study, y = score, shape = major, color = major)) + geom_point(size = 3, color="skyblue4") + labs(title = "Relación entre Horas de Estudio y Puntaje por Carrera", x = "Horas de estudio", y = "Puntaje") + theme_minimal() + theme(plot.title = element_text(hjust = 0.5))
+```
+
+20. Creamos la siguiente gráfica con diferentes elementos visuales que nos permiten realizar una análisis más completo.
+
+```{r}
+ggplot(students, aes(x = hours_study, y = score, color = gender, size = score)) + geom_point(alpha = 0.8) + geom_smooth(color = "darkred") + labs(title = "Relación entre Horas de Estudio y Puntaje", x = "Horas de estudio", y = "Puntaje") + theme_minimal() + theme(plot.title = element_text(hjust = 0.5))
+```
+
+## Ejercicio: Bussines Data Visualization (with ggplot2)
+
+Utilizaremos el siguiente conjunto de datos que representa el rendimiento de ventas de una empresa. Analizando las siguientes variables: mes, región, ventas, inversión en marketing y empleados.
+
+```{r}
+library(ggplot2)
+sales <- data.frame(
+ month = rep(month.abb[1:12], 4),
+ region = rep(c("North","South","East","West"), each = 12),
+ sales = c(
+ 120,130,125,140,150,160,170,165,155,145,135,125,
+ 100,110,105,120,130,135,140,138,132,125,118,110,
+ 90,95,100,110,115,120,125,123,118,112,105,98,
+ 80,85,88,95,100,105,110,108,102,97,90,85
+ ),
+ marketing_spend = c(
+ 20,22,21,23,25,26,28,27,26,24,23,22,
+ 18,19,18,20,22,23,24,23,22,21,20,19,
+ 15,16,17,18,19,20,21,20,19,18,17,16,
+ 12,13,14,15,16,17,18,17,16,15,14,13
+ ),
+ employees = rep(c(50,45,40,35), each = 12))
+```
+
+### Visualización Básica
+
+1. Creamos un diagrama de dispersión analizando la relación entre la inversión en marketing y las ventas.
+```{r}
+ggplot(sales, aes(marketing_spend, sales)) +
+ geom_point()
+```
+
+2. Cambiamos el color de los puntos.
+```{r}
+ggplot(sales, aes(marketing_spend, sales)) +
+ geom_point(color = "darkgreen")
+
+```
+
+3. Asignamos un color diferente por región.
+```{r}
+ggplot(sales, aes(marketing_spend, sales, color = region)) +
+ geom_point()
+```
+
+4. Aumentamos el tamaño de los puntos.
+```{r}
+ggplot(sales, aes(marketing_spend, sales, color = region)) +
+ geom_point(size = 3)
+```
+
+5. Añadimos título.
+```{r}
+ggplot(sales, aes(marketing_spend, sales, color = region)) +
+ geom_point(size = 3) +
+ ggtitle("Ventas vs Inversión en Marketing")
+```
+
+### Etiquetas y temas
+
+6. Añadimos etiquetas a los ejes que representan las variables.
+```{r}
+ggplot(sales, aes(marketing_spend, sales, color = region)) +
+ geom_point(size = 3) + ggtitle("Ventas vs Inversión en Marketing") +
+ labs(x = "Inversión en Marketing", y = "Ventas")
+```
+
+7. Usamos un tema minimalista para cambiar la presentación de la gráfica.
+```{r}
+ggplot(sales, aes(marketing_spend, sales, color = region)) +
+ geom_point(size = 3) + ggtitle("Ventas vs Inversión en Marketing") +
+ labs(x = "Inversión en Marketing", y = "Ventas") + 
+ theme_minimal()
+```
+
+8 y 9. Centramos el título y cambiamos el tamaño del texto.
+```{r}
+ggplot(sales, aes(marketing_spend, sales, color = region)) +
+ geom_point(size = 3) + ggtitle("Ventas vs Inversión en Marketing") +
+ labs(x = "Inversión en Marketing", y = "Ventas") + theme_minimal() +
+ theme(plot.title = element_text(hjust = 0.5),
+    axis.title = element_text(size = 13))
+```
+
+10. Ubicamos la leyenda en la parte de abajo.
+```{r}
+ggplot(sales, aes(marketing_spend, sales, color = region)) +
+ geom_point(size = 3) + ggtitle("Ventas vs Inversión en Marketing") +
+ labs(x = "Inversión en Marketing", y = "Ventas") + theme_minimal() +
+ theme(plot.title = element_text(hjust = 0.5),
+    axis.title = element_text(size = 13)) +
+ theme(legend.position = "bottom")
+```
+
+### Visualización del tiempo
+
+11. Creamos una gráfica lineal comparando las ventas por mes.
+```{r}
+ggplot(sales, aes(month, sales)) +
+ geom_line()
+```
+
+12. Asignamos un color por región.
+```{r}
+ggplot(sales, aes(month, sales, color = region, group= region)) +
+ geom_line()
+```
+
+13. Añadimos puntos los cuales destacan la observación mensual.
+```{r}
+ggplot(sales, aes(month, sales, color = region, group= region)) +
+ geom_line(color="burlywood4") +
+ geom_point()
+```
+
+14. Rotamos las etiquetas de las variables en el eje x, para facilitar la legibilidad.
+```{r}
+ggplot(sales, aes(month, sales, color = region, group= region)) +
+ geom_line(color="burlywood4") +
+ geom_point() + theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+15. Resaltamos la región norte para analizar esta variable individualmente.
+```{r}
+ggplot(subset(sales, region == "North"), aes(month, sales, group = region)) +
+ geom_line(color = "burlywood4") +
+ geom_point(size= 4, color="darkred") + theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+### Diagramas de distribución
+
+16. Creamos un diagrama de caja analizando las ventas por región.
+```{r}
+ggplot(sales, aes(x = region, y = sales)) + geom_boxplot(fill="bisque3", color="darkslategray") + labs(title = "Ventas por región", x = "Región", y = "Ventas") + theme_minimal() + theme(plot.title = element_text(hjust = 0.5), axis.title = element_text(size = 13))
+```
+
+17. Creamos un histograma analizando la inversión en marketing.
+```{r}
+ggplot(sales, aes(x = marketing_spend)) + geom_histogram(bins = 10, fill = "darkseagreen", color = "cyan4") + labs(title = "Distribución Inversión en Marketing", x = "Inversión en marketing", y = "Frecuencia") + theme_minimal() + theme(plot.title = element_text(hjust = 0.5))
+```
+
+### Facetas
+
+18 y 19. Creamos un diagrama de dispersión por región para analizarlos de forma independiente.
+```{r}
+ggplot(sales, aes(month, sales, color = region)) +
+ geom_line(color="burlywood4") +
+ geom_point() + theme_minimal() + theme(axis.text.x = element_text(angle = 45, hjust = 1)) + facet_wrap(~region) + theme(plot.title = element_text(hjust = 0.5))
+```
+
+20. Añadimos los siguientes elementos visuales para mejorar el análisis de la gráfica y los separamos por región para facilitar la lectura.
+```{r}
+ggplot(sales, aes(marketing_spend, sales, color = region, size = employees)) + geom_line() + geom_point(alpha = 0.8) + geom_smooth(method = "lm", se = FALSE) + labs(title = "Relación entre Inversión en marketing y Ventas", x = "Inversión en marketing", y = "Ventas") + theme_minimal()+ theme(axis.text.x = element_text(angle = 45, hjust = 1)) + facet_wrap(~region) + theme(plot.title = element_text(hjust = 0.5))
+```
+
+## Ejercicio: with Kaggle Dataset (Customer Churn)
+
+Utilizamos el siguiente conjunto de datos inspirado en la rotación de clientes de telecomunicacciones. Que tiene las siguientes variables: duración, cargos mensuales, cargos totales, rotación, contrato y servicio de internet.
+```{r}
+library(ggplot2)
+churn <- data.frame(
+  tenure = c(1,5,10,12,24,36,48,60,72,3,6,9,15,18,30,42,54,66,70,8), monthly_charges = c(70,75,80,85,90,95,100,105,110,65,
+    72,78,82,88,92,98,102,108,112,76), total_charges = c(
+    70,375,800,1020,2160,3420,4800,6300,7920,195,
+    432,702,1230,1584,2760,4116,5508,7128,7840,608), churn = rep(c("Yes","No"), 10),  contract = rep(c("Month-to-month","One year","Two year","Month-to-month"), 5), internet_service = rep(c("DSL","Fiber optic","DSL","No"), 5))
+churn
+```
+
+### Ejercicios
+
+1. Realizamos un diagrama de dispersión relacionando la antigüedad del cliente y los cargos mensuales.
+```{r}
+ggplot(churn, aes(tenure, monthly_charges)) +
+geom_point(size=3, color="darkolivegreen3") +
+  theme_minimal() +
+  theme(plot.title = element_text(hjust = 0.5), axis.title = element_text(size = 14))
+```
+
+2. Diferenciamos si los clientes abandonaron o no el servicio.
+```{r}
+ggplot(churn, aes(tenure, monthly_charges, color = churn)) +
+ geom_point(size=3) +
+  theme(plot.title = element_text(hjust = 0.5), axis.title = element_text(size = 14))
+```
+
+3 y 4. Añadimos una línea para mostrar la tendencia entre las variables y añadimos un tema minimalista.
+```{r}
+ggplot(churn, aes(tenure, monthly_charges)) + geom_point(size=3, color="darkolivegreen3") + geom_smooth(method="lm",color="darkgreen") + theme_minimal() + theme(plot.title = element_text(hjust = 0.5), axis.title = element_text(size = 14))
+
+```
+
+5. Agregamos un título y etiquetas a las variables de los ejes.
+```{r}
+ggplot(churn, aes(tenure, monthly_charges)) + geom_point(size=3, color="darkolivegreen3") + geom_smooth(method="lm",color="darkgreen") + labs(title = "Cargos mensuales vs Antigüedad del cliente", x = "Antigüedad del cliente", y = "Cargos mensuales") + theme_minimal() + theme(plot.title = element_text(hjust = 0.5), axis.title = element_text(size = 14))
+```
+
+6. Comparamos la distribución de cargos entre los clientes con un diagrama de caja.
+```{r}
+ggplot(churn, aes(churn, monthly_charges)) +
+ geom_boxplot(fill="bisque", color="coral3") + labs(title = "Distribución de cargos mensuales por rotación", x = "Rotación", y = "Cargos mensuales") + theme_minimal() + theme(plot.title = element_text(hjust = 0.5))
+
+```
+
+7 y 8. Mostramos la distribución de la antigüedad del cliente con un histograma, ajustando el nivel de detalle.
+
+```{r}
+ggplot(churn, aes(tenure)) + geom_boxplot(fill="bisque", color="coral3") + labs(title = "Distribución de la antigüedad") + theme_minimal() + theme(plot.title = element_text(hjust = 0.5))
+```
+
+9. Cambiamos la gráfica para mostrar la distribución por tipo de contrato.
+```{r}
+ggplot(churn, aes(contract, monthly_charges)) +
+ geom_violin(color="darkblue") + theme_minimal()
+```
+
+10. Comparamos distribuciones entre grupos.
+```{r}
+ggplot(churn, aes(monthly_charges, fill = churn)) +
+ geom_density(alpha=0.5) + theme_minimal()
+```
+
+11 y 12. Contamos los clientes por contrato.
+```{r}
+ggplot(churn, aes(contract)) +
+ geom_bar()
+```
+
+12. Mostramos relación entre clientes rellenado por rotación.
+
+```{r}
+ggplot(churn, aes(contract, fill = churn)) +
+ geom_bar()
+```
+
+13. Creamos  un diagrama de dispersión por servicio de internet.
+```{r}
+ggplot(churn, aes(tenure, monthly_charges)) +
+ geom_point() +
+ facet_wrap(~internet_service)
+```
+
+14. Separamos por contrato.
+```{r}
+ggplot(churn, aes(tenure, monthly_charges)) +
+ geom_point() +
+ facet_wrap(~contract)
+```
+
+15. Creamos gráfico de líneas comparando cargos mensuales por duración.
+```{r}
+ggplot(churn, aes(tenure, monthly_charges)) +
+ stat_summary(fun=mean, geom="line")
+```
+
+16. Diagrama de dispersión modificado visualmente.
+```{r}
+ggplot(churn, aes(tenure, total_charges,
+ color = churn,
+ size = monthly_charges)) +
+ geom_point()
+```
+
+17. Gráfica de dispersión comparando antigüedad y rotación.
+```{r}
+ggplot(churn, aes(tenure, churn)) +
+ geom_jitter()
+```
+
+18 y 19. Gráfico de dispersión comparando antigüedad y cargos mensuales. Añadimos transparencia y ubicamos la leyenda.
+```{r}
+ggplot(churn, aes(tenure, monthly_charges, color = churn)) +
+ geom_point(alpha=0.4) +
+ theme(legend.position="bottom")
+```
+
+20. Creamos una visualización con un estilo de publicación.
+
+```{r}
+ggplot(churn, aes(x = tenure, y = monthly_charges, color = churn)) +
+  geom_point(size = 3, alpha = 0.7) +
+  geom_smooth(method = "lm", se = FALSE, color = "darkblue") +
+  labs(title = "Antigüedad del cliente vs Cargos mensuales", x = "Antigüedad", y = "Cargos mensuales") + theme_minimal() +
+  theme(plot.title = element_text(hjust = 0.5),
+    legend.position = "bottom")
+```
+
+## Ejercicio laboratorio de ggplot2: Rotación de clientes de telecomunicaciones (conjunto de datos kaggle).
+
+
+```{r}
+library(readr)
+library(tidyverse)
+churn <- read_csv("dataset.csv")
+churn$Churn <- as.factor(churn$Churn)
+churn$Contract <- as.factor(churn$Contract)
+churn$InternetService <- as.factor(churn$InternetService)
+churn$MonthlyCharges <- as.numeric(churn$MonthlyCharges)
+churn$TotalCharges <- as.numeric(churn$TotalCharges)
+churn
+```
+
+1. Gráfica de distribución de la antigüedad.
+```{r}
+ggplot(churn, aes(tenure)) +
+ geom_histogram(bins=30, fill="lightblue2", color="cyan4") + labs(title = "Distribución de la Antigüedad", x = "Antigüedad", y = "Frecuencia") + theme_minimal() + theme(plot.title = element_text(hjust = 0.5))
+```
+
+2. Gráfica de distribución de los cargos mensuales.
+```{r}
+ggplot(churn, aes(MonthlyCharges)) +
+ geom_histogram(bins = 30, fill="lightblue2", color="cyan4") + labs(title = "Distribución de los cargos mensuales", x = "Cargos mensuales", y="Frecuencia") + theme_minimal() + theme(plot.title = element_text(hjust = 0.5))
+```
+
+3. Gráfica de distribución del total de los cargos mensuales.
+```{r}
+ggplot(churn, aes(TotalCharges)) +
+ geom_histogram(bins = 30, fill="lightblue2", color="cyan4") + labs(title = "Distribución de los cargos mensuales", x = "Cargos mensuales", y="Frecuencia") + theme_minimal() + theme(plot.title = element_text(hjust = 0.5))
+```
+
+4. Gráfica de barras de la proporción de la rotación.
+```{r}
+ggplot(churn, aes(Churn)) +
+ geom_bar(fill="antiquewhite", color="pink3") + labs(title = "Distribución de la rotación", x = "Rotación", y="Frecuencia") + theme_minimal() + theme(plot.title = element_text(hjust = 0.5))
+```
+
+5. Diagrama de caja, los cargos mensuales en relación con la rotación.
+```{r}
+ggplot(churn, aes(Churn, MonthlyCharges)) +
+ geom_boxplot(fill="lightblue2", color="cyan4") + labs(title = "Distribución de los cargos mensuales vs la rotación", x = "Cargos mensuales", y="Rotación") + theme_minimal() + theme(plot.title = element_text(hjust = 0.5))
+```
+
+6. Ahora en una gráfica de densidad.
+```{r}
+ggplot(churn, aes(MonthlyCharges, fill = Churn)) +
+ geom_density(alpha = 0.4) +
+  labs(
+    title = "Distribución de cargos mensuales según rotación",
+    x = "Cargos mensuales",
+    y = "Densidad"
+  ) +
+  theme_minimal() +
+  theme(plot.title = element_text(hjust = 0.5))
+```
+
+7. Rotación por tipo de contrato.
+```{r}
+ggplot(churn, aes(Contract, fill = Churn)) +
+ geom_bar(position="fill") +labs(
+    title = "Proporción de la rotación por tipo de contrato",
+    x = "Tipo de contrato",
+    y = "Proporción") +
+  theme_minimal() +theme(plot.title = element_text(hjust = 0.5))
+```
+
+8. Rotación por servicio de internet.
+```{r}
+ggplot(churn, aes(InternetService, fill = Churn)) +
+ geom_bar(position="fill") +
+  labs(
+    title = "Proporción de churn por tipo de servicio de internet",
+    x = "Servicio de internet",
+    y = "Proporción"
+  ) +
+  theme_minimal() +
+  theme(plot.title = element_text(hjust = 0.5))
+```
+
+9. Cargos en relación con la antigüedad.
+```{r}
+ggplot(churn, aes(tenure, MonthlyCharges)) +
+ geom_point(alpha = 0.4) +
+  labs(
+    title = "Relación entre antigüedad y cargos mensuales",
+    x = "Antigüedad (meses)",
+    y = "Cargos mensuales"
+  ) +
+  theme_minimal() +
+  theme(plot.title = element_text(hjust = 0.5))
+```
+
+10. Cargos en relación a la antigüedad, siendo el color correspondiente a la rotación.
+```{r}
+ggplot(churn, aes(tenure, MonthlyCharges, color = Churn)) +
+ geom_point(alpha = 0.4) +
+  labs(
+    title = "Antigüedad y cargos mensuales según rotación",
+    x = "Antigüedad",
+    y = "Cargos mensuales"
+  ) +
+  theme_minimal() +
+  theme(plot.title = element_text(hjust = 0.5))
+```
+
+11. Añadimos línea de regresión.
+```{r}
+ggplot(churn, aes(tenure, MonthlyCharges, color = Churn)) +
+ geom_point(alpha = 0.4) +
+  geom_smooth(method = "lm", se = FALSE) +
+  labs(
+    title = "Tendencia entre antigüedad y cargos mensuales según rotación",
+    x = "Antigüedad",
+    y = "Cargos mensuales"
+  ) +
+  theme_minimal() +
+  theme(plot.title = element_text(hjust = 0.5))
+```
+
+12. Faceta por contrato.
+```{r}
+ggplot(churn, aes(tenure, MonthlyCharges)) +
+ geom_point(alpha = 0.4) +
+ facet_wrap(~Contract) +
+  labs(
+    title = "Relación entre antigüedad y cargos por tipo de contrato",
+    x = "Antigüedad",
+    y = "Cargos mensuales"
+  ) +
+  theme_minimal() +
+  theme(plot.title = element_text(hjust = 0.5))
+```
+
+13. Faceta por servicio de internet.
+```{r}
+ggplot(churn, aes(tenure, MonthlyCharges)) +
+ geom_point(alpha = 0.4, color = "coral3") +
+  facet_wrap(~InternetService) +
+  labs(
+    title = "Relación entre antigüedad y cargos por tipo de servicio",
+    x = "Antigüedad",
+    y = "Cargos mensuales"
+  ) +
+  theme_minimal() +
+  theme(plot.title = element_text(hjust = 0.5))
+```
+
+14. Gráfica de burbujas, nos facilita la interpretación de las variables relacionadas.
+```{r}
+ggplot(churn, aes(tenure, TotalCharges,
+ size = MonthlyCharges,
+ color = Churn)) +
+ geom_point(alpha = 0.6) +
+  labs(
+    title = "Relación entre antigüedad, cargos totales y rotación",
+    x = "Antigüedad",
+    y = "Cargos totales",
+    size = "Cargos mensuales"
+  ) +
+  theme_minimal() +
+  theme(plot.title = element_text(hjust = 0.5))
+```
+
+15. Gráfica con estilo de publicación.
+```{r}
+ggplot(churn, aes(tenure, MonthlyCharges, color = Churn)) +
+ geom_point(alpha = 0.4) +
+ geom_smooth(se = FALSE) +
+ theme_minimal() +
+ labs(title = "Customer Churn Analysis",
+ x = "Customer Tenure",
+ y = "Monthly Charges") + theme(plot.title = element_text(hjust = 0.5))
+```
+
+## Conclusiónes
+
+### Conclusión
+Incrementar las horas de estudio tiende a mejorar el puntaje de los estudiantes, mientras que factores como género y carrera no muestran un efecto significativo sobre el rendimiento en este conjunto de datos.
+
+### Conclusión
+A mayor inversión en marketing, las ventas tienden a aumentar, y este efecto se mantiene de manera consistente en todas las regiones, mostrando que la inversión en marketing es un factor clave para impulsar el rendimiento de ventas.
+
+### Conclusión
+Los clientes con menor antigüedad y contratos más cortos tienden a tener más probabilidades de abandonar el servicio, mientras que los cargos mensuales más altos no necesariamente implican mayor retención, destacando que la duración del cliente y el tipo de contrato son factores clave en la rotación.
+
+### Conclusión
+Los clientes con menor antigüedad y contratos más cortos presentan mayor probabilidad de abandonar el servicio, mientras que los cargos mensuales y totales muestran menos relación directa con la rotación; además, los tipos de servicio de internet también afectan la retención, siendo ciertos servicios más propensos a rotación.
