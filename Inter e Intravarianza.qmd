@@ -1,0 +1,184 @@
+---
+title: "Ejercicio Inter e Intravarianza"
+author: "Samanta Cerquera"
+date: "04/08/2026"
+format:
+  html:
+    theme: 
+      light: flatly
+      dark: darkly
+    toc: true
+    number-sections: true
+    toc_float: true
+    code-fold: show
+    code-tools: true
+    code-copy: hover
+    code-overflow: wrap
+    embed-resources: true
+    reference-location: margin
+lang : es
+---
+
+## Introducción
+
+Los siguientes datos corresponden a las notas promedio de estudiantes de diferentes jornadas (mañana, tarde y noche). Vamos a realizar un análisis basado en estos datos. Calculando media, varianza, intervarianza e intravarianza, para evaluar diferencias entre los estudiantes de cada jornada.
+
+```{r}
+mañana <- c(4.0, 3.5, 3.8, 3.6, 4.1)
+tarde  <- c(3.8, 3.5, 3.0, 2.9)
+noche  <- c(3.1, 2.5, 2.6)
+```
+
+## Jornada Mañana
+
+El número de datos de este grupo es:
+```{r}
+length(mañana)
+```
+
+$$
+n=5
+$$
+
+### Media
+
+La nota promedio de todos los estudiantes de la jornada mañana es:
+```{r}
+mean(mañana)
+```
+
+$$
+x_{1} = \frac{4.0 + 3.5 + 3.8 + 3.6 + 4.1}{5} = 3.8
+$$
+
+### Varianza
+
+Nos indica que tan dispersos están los datos con respecto a la media. En este caso, la varianza de 0.052 indica que las notas presentan baja dispersión respecto a la media, lo que sugiere que el rendimiento de los estudiantes de esta jornada es bastante homogéneo.
+```{r}
+(length(mañana)-1)/length(mañana)*var(mañana)
+```
+
+$$
+s_{1} =  \frac{(4.0 - 3.8)^2 +(3.5 - 3.8)^2 +(3.8 - 3.8)^2 +(3.6 - 3.8)^2 +(4.1 - 3.8)^2}{5}
+= 0.052
+$$
+
+## Jornada Tarde
+
+El número de datos de este grupo es:
+```{r}
+length(tarde)
+```
+
+$$
+n=4
+$$
+
+### Media
+
+La nota promedio de todos los estudiantes de la jornada tarde es:
+```{r}
+mean(tarde)
+```
+
+$$
+x_{2} = \frac{3.8 + 3.5 + 3.0 + 2.9}{4} = 3.3
+$$
+
+### Varianza
+
+En este caso, la varianza de 0.135 indica una baja dispersión de las notas; sin embargo, es mayor que la de la jornada mañana, lo que sugiere una ligera mayor variabilidad en el rendimiento académico de este grupo.
+```{r}
+(length(tarde)-1)/length(tarde)*var(tarde)
+```
+
+$$
+s_{2} =  \frac{(3.8 - 3.3)^2 +(3.5 - 3.3)^2 +(3.0 - 3.3)^2 +(2.9 - 3.3)^2}{4}
+= 0.135
+$$
+
+## Jornada noche
+
+El número de datos de este grupo es:
+```{r}
+length(noche)
+```
+
+$$
+n=3
+$$
+
+### Media
+
+La nota promedio de todos los estudiantes de la jornada noche es:
+```{r}
+mean(noche)
+```
+
+$$
+x_{3} = \frac{3.1 + 2.5 + 2.6}{3} = 2.7\overline{3}
+$$
+
+### Varianza
+
+En este caso, La varianza de 0.068 indica que las notas presentan poca dispersión respecto a la media, lo que muestra que el rendimiento de los estudiantes de esta jornada también es relativamente homogéneo.
+```{r}
+(length(noche)-1)/length(noche)*var(noche)
+```
+
+$$
+s_{3} =  \frac{(3.1 - 2.7\overline{3})^2 +(2.5 - 2.7\overline{3})^2 +(2.6 - 2.7\overline{3})^2}{3}
+= 0.06\overline{8}
+$$
+
+## Media total
+
+La media total representa el promedio general de las notas considerando todos los estudiantes sin distinguir la jornada:
+```{r}
+jornadas <- c(mañana, tarde, noche)
+mean(jornadas)
+```
+
+$$
+\overline{x} = \frac{3.8(5)+3.3(4)+2.7\overline{3}(3)}{12} = 3.3\overline{6}
+$$
+
+## Intervarianza
+
+La intervarianza (Variación entre grupos) mide qué tanto difieren las medias de los grupos respecto a la media general, indicando si existen diferencias entre estos.
+La intervarianza de 0.18 indica que las medias de los grupos no difieren considerablemente respecto a la media general. Esto sugiere que las diferencias entre jornadas existen, pero no son muy grandes en términos de variabilidad.
+```{r}
+intervarianza <- (
+  length(mañana) * (mean(mañana) - mean(jornadas))^2 +
+  length(tarde) * (mean(tarde) - mean(jornadas))^2 +
+  length(noche) * (mean(noche) - mean(jornadas))^2
+) / (12)
+intervarianza
+```
+
+
+
+$$
+VAR_\overline{X} = \frac{(3.8-3.6\overline{6})^2(5)+(3.3-3.6\overline{6})^2(4)+(2.7\overline{3}-3.6\overline{6})^2(3)}{12} =0.18
+$$
+
+## Intravarianza
+
+La intravarianza mide la variabilidad interna de los grupos, mostrando qué tan homogéneos o dispersos son los datos dentro de cada grupo. La intravarianza de 0.0838 indica que dentro de cada jornada las notas son relativamente similares, mostrando un bajo nivel de dispersión interna y un comportamiento académico homogéneo dentro de cada grupo.
+
+```{r}
+intravarianza <- (
+  (length(mañana)-1)/length(mañana)*var(mañana) * 5 +
+  (length(tarde)-1)/length(tarde)*var(tarde) * 4 +
+  (length(noche)-1)/length(noche)*var(noche) * 3
+) / (12)
+intravarianza
+```
+
+$$
+\overline{X}_{VAR} = \frac{0.052(5)+0.135(4)+0.06\overline{8}(3)}{12} = 0.083\overline{8}
+$$
+
+## Conclusión
+En conclusión, el análisis muestra que las notas de los estudiantes presentan baja dispersión tanto dentro de cada jornada como entre jornadas. Aunque la jornada mañana tiene el mejor promedio y la jornada noche el más bajo, las diferencias no son muy marcadas, lo que indica un comportamiento académico relativamente homogéneo entre los grupos estudiados.
+
