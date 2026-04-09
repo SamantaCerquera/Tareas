@@ -1,0 +1,245 @@
+---
+title: "Ejercicios dplyr"
+author: "Samanta Cerquera"
+date: "04/06/2026"
+format:
+  html:
+    theme: 
+      light: flatly
+      dark: darkly
+    toc: true
+    toc_float: true
+    number-sections: true
+    code-fold: show
+    code-tools: true
+    code-copy: hover
+    code-overflow: wrap
+    embed-resources: true
+reference-location: margin
+warning: false
+lang : es
+---
+
+## Ejercicios con dplyr
+
+Por medio de un análisis del dataset gapminder utilizando funciones del paquete dplyr, este documento presenta un estudio aplicando operaciones de selección, filtrado, ordenamiento y resumen para explorar datos y hallar conclusiones. Activamos los paquetes correspondientes:
+
+```{r}
+library(dplyr)
+library(gapminder)
+library(tidyr)
+```
+
+### Seleccionar columnas
+
+Seleccionamos únicamente las columnas país, año y esperanza de vida del dataset, permitiendo enfocarnos solo en estas variables para un análisis más específico.
+```{r}
+gapminder %>%
+  select(country, year, lifeExp)
+```
+Podemos observar cómo ha evolucionado la esperanza de vida de los países a lo largo del tiempo.
+
+### Filtrar año 2007
+
+Filtramos los registros correspondientes al año 2007 para analizar únicamente los datos más recientes disponibles en el dataset.
+```{r}
+gapminder %>%
+  filter(year == 2007)
+```
+Nos muestra una fotografía global reciente donde se evidencian las diferencias actuales entre países.
+
+### Países de Asia
+
+Seleccionamos nicamente los países que pertenecen al continente asiático para estudiar sus características demográficas y económicas.
+```{r}
+gapminder %>%
+  filter(continent == "Asia")
+```
+Asia presenta una gran diversidad en sus indicadores debido a sus diferencias económicas y poblacionales.
+
+### Esperanza de vida mayor a 70 años
+
+Identificamos los países donde la esperanza de vida supera los 70 años, lo que permite observar cuáles presentan mejores condiciones de salud y calidad de vida.
+```{r}
+gapminder %>%
+  filter(lifeExp > 70)
+```
+Los países con mayor esperanza de vida suelen coincidir con mejores niveles de desarrollo.
+
+### Orden ascendente por vida
+
+Ordenamos los países de menor a mayor según su esperanza de vida, facilitando la identificación de los países con peores indicadores de longevidad.
+```{r}
+gapminder %>%
+  arrange(lifeExp)
+```
+Los países con menor esperanza de vida suelen estar asociados a menores ingresos o problemas sociales.
+
+### Orden descendente por PIB
+
+Organizamos los países de mayor a menor según su PIB per cápita para identificar las economías más fuertes.
+```{r}
+gapminder %>%
+  arrange(desc(gdpPercap))
+```
+Los países con mayor PIB per cápita generalmente presentan mejores condiciones de vida.
+
+### Nueva variable PIB total
+
+Creamos una nueva variable llamada PIB total multiplicando el PIB per cápita por la población, lo que nos permite estimar el tamaño total de la economía de cada país.
+```{r}
+gapminder %>%
+  mutate(gdp_total = gdpPercap * pop)
+```
+El PIB total muestra el verdadero peso económico de los países más poblados.
+
+### Población mayor a cien millones en 2007
+
+Filtramos los países que en el año 2007 tenían más de 100 millones de habitantes, para analizar las naciones más pobladas.
+```{r}
+gapminder %>%
+  filter(year == 2007, pop > 100000000)
+```
+Los países más poblados tienen un gran impacto en las estadísticas globales.
+
+### Europa y PIB
+
+Seleccionamos los países europeos y su PIB per cápita para analizar la situación económica de este continente.
+```{r}
+gapminder %>%
+  filter(continent == "Europe") %>%
+  select(country, gdpPercap)
+```
+Europa muestra niveles relativamente altos y estables de PIB per cápita.
+
+### Promedio de vida por continente
+
+Calculamos la esperanza de vida promedio para cada continente, permitiendo comparar las condiciones generales de salud entre regiones.
+```{r}
+gapminder %>%
+  group_by(continent) %>%
+  summarise(promedio = mean(lifeExp))
+```
+Podemos observar que Europa y Oceanía suelen tener los promedios más altos de esperanza de vida.
+
+### Promedio PIB por continente y año
+
+Calulamos el PIB per cápita promedio por continente y por año, lo que permite observar la evolución económica a través del tiempo.
+```{r}
+gapminder %>%
+  group_by(continent, year) %>%
+  summarise(promedio = mean(gdpPercap))
+```
+Podemos evidenciar un crecimiento económico global progresivo con el paso de los años.
+
+### Máxima esperanza de vida
+
+Obtenemos el valor máximo de esperanza de vida en cada continente para identificar los países con mejores indicadores de longevidad.
+```{r}
+gapminder %>%
+  group_by(continent) %>%
+  summarise(max_vida = max(lifeExp))
+```
+Algunos países destacan constantemente por sus altos niveles de longevidad.
+
+### Número de países
+
+Contamos el número de países que hay en cada continente dentro del dataset.
+```{r}
+gapminder %>%
+  group_by(continent) %>%
+  summarise(total = n())
+```
+África y Asia concentran la mayor cantidad de países en el dataset.
+
+### Población total
+
+Calculamos la población total por continente sumando la población de todos los países, permitiendo dimensionar el peso demográfico de cada región.
+```{r}
+gapminder %>%
+  group_by(continent) %>%
+  summarise(poblacion = sum(pop))
+```
+Asia domina ampliamente en términos de población total.
+
+### Vida por año en América
+
+Calculamos la esperanza de vida promedio por año en el continente americano para analizar su evolución temporal.
+```{r}
+gapminder %>%
+  filter(continent == "Americas") %>%
+  group_by(year) %>%
+  summarise(promedio = mean(lifeExp))
+```
+Podemos observar una mejora gradual en la esperanza de vida en América con el tiempo.
+
+### Top 10 PIB en 2007
+
+Seleccionamos los 10 países con mayor PIB per cápita en el año 2007 para identificar las economías más desarrolladas en ese momento.
+```{r}
+gapminder %>%
+  filter(year == 2007) %>%
+  arrange(desc(gdpPercap)) %>%
+  slice_head(n = 10)
+```
+Los países más ricos en 2007 pertenecen principalmente a Europa y Oceanía.
+
+### Mayor vida por año
+
+Identificamos el país con mayor esperanza de vida en cada año del dataset.
+```{r}
+gapminder %>%
+  group_by(year) %>%
+  slice_max(lifeExp, n = 1)
+```
+La esperanza de vida máxima ha aumentado progresivamente con los años.
+
+### Mediana del PIB
+
+Calculamos la mediana del PIB per cápita por continente, lo que nos permite obtener una medida más representativa cuando existen valores extremos.
+```{r}
+gapminder %>%
+  group_by(continent) %>%
+  summarise(mediana = median(gdpPercap))
+```
+La mediana muestra que existen grandes desigualdades económicas dentro de los continentes.
+
+### Cambio en vida
+
+Calculamos el cambio en la esperanza de vida entre 1952 y 2007 para cada país, permitiendo observar el progreso en salud a largo plazo.
+```{r}
+gapminder %>%
+  filter(year %in% c(1952, 2007)) %>%
+  select(country, year, lifeExp) %>%
+  pivot_wider(names_from = year, values_from = lifeExp) %>%
+  mutate(cambio = `2007` - `1952`)
+```
+La mayoría de países han mejorado significativamente su esperanza de vida desde 1952.
+
+### Mayor crecimiento del PIB
+
+Identificamos los 5 países con mayor crecimiento en su PIB per cápita a lo largo del tiempo.
+```{r}
+gapminder %>%
+  group_by(country) %>%
+  summarise(crecimiento = max(gdpPercap) - min(gdpPercap)) %>%
+  arrange(desc(crecimiento)) %>%
+  slice_head(n = 5)
+```
+Algunos países han experimentado un crecimiento económico mucho más acelerado que otros.
+
+### Bonus
+
+Calculamos y ordenamos la esperanza de vida promedio por continente en 2007, mostrando cuáles continentes tenían mejores condiciones de vida en ese año.
+```{r}
+gapminder %>%
+  filter(year == 2007) %>%
+  group_by(continent) %>%
+  summarise(avg_lifeExp = mean(lifeExp)) %>%
+  arrange(desc(avg_lifeExp))
+```
+En 2007, los continentes con mayor esperanza de vida reflejan mejores condiciones de desarrollo humano.
+
+## Conclusión
+
+El análisis del dataset gapminder mediante el uso de dplyr permitió aplicar operaciones de manipulación de datos como filtrado, agrupación, ordenamiento y resumen. Esto facilitó la identificación de patrones demográficos y económicos, como el aumento de la esperanza de vida, las diferencias económicas entre continentes y el crecimiento del PIB a través del tiempo. Estas herramientas resultan fundamentales para el análisis exploratorio de datos y la obtención de conclusiones relevantes.
